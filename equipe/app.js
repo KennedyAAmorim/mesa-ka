@@ -188,7 +188,7 @@ function telaLogin(modo = 'entrar', msg = '') {
   if (conv && modo === 'entrar' && !telaLogin._viu) { telaLogin._viu = true; modo = 'criar'; }
   $('#app').innerHTML = `
   <div class="auth"><div class="card">
-    <div class="brand"><img src="icons/icon-192.png" alt=""> Mesa KA</div>
+    <div class="brand"><img src="../icons/icon-192.png" alt=""> Mesa KA</div>
     <div class="tabs" style="justify-content:center"><button data-m="entrar" class="${modo === 'entrar' ? 'on' : ''}">Entrar</button><button data-m="criar" class="${modo === 'criar' ? 'on' : ''}">Criar conta</button></div>
     ${msg ? `<div class="alert bad" style="margin-bottom:12px">${esc(msg)}</div>` : ''}
     <form id="fa" class="grid">
@@ -232,6 +232,8 @@ async function iniciar(session) {
     if (!S.me) { $('#app').innerHTML = `<div class="auth"><div class="card"><h2>Conta sem perfil</h2><p class="muted">Sua conta foi criada, mas não está ligada a nenhum perfil da equipe. Fale com o supervisor.</p><button class="btn" id="sair">Sair</button></div></div>`; $('#sair').onclick = () => sb.auth.signOut(); return; }
     await carregarPerfis();
     if (S.sup && S.vend && !S.perfis.some((p) => p.id === S.vend)) S.vend = null;
+    // abre no mês que o painel Mesa KA está usando (o último período enviado), se o mês do calendário ainda não tiver dados
+    try { const ult = await q(sb.from('periodos').select('mes').order('mes', { ascending: false }).limit(1)); if (ult[0] && ult[0].mes < S.mes) { const tem = await q(sb.from('metas').select('id').eq('mes', S.mes).limit(1)); if (!tem.length) S.mes = ult[0].mes; } } catch (e) {}
     await carregarMes();
     enviarFila();
     window.onhashchange = () => render();
@@ -243,7 +245,7 @@ async function iniciar(session) {
 
 /* ---------- navegação ---------- */
 const MENU_VEND = [['hoje', '🏠', 'Meu dia'], ['lancar', '✍️', 'Lançar'], ['evolucao', '📈', 'Evolução'], ['verbas', '💰', 'Verbas'], ['agenda', '📅', 'Agenda'], ['ranking', '🏆', 'Ranking'], ['notas', '💬', '1:1'], ['instalar', '📲', 'Instalar']];
-const MENU_SUP = [['hoje', '🏠', 'Painel'], ['lancar', '✍️', 'Lançar'], ['matriz', '🧮', 'Marcas & Categorias'], ['evolucao', '📈', 'Evolução'], ['ranking', '🏆', 'Ranking'], ['verbas', '💰', 'Verbas'], ['agenda', '📅', 'Agenda & Plano'], ['notas', '💬', '1:1'], ['sep', '', 'Gestão'], ['metas', '🎯', 'Metas & Período'], ['equipe', '👥', 'Equipe & Convites'], ['importar', '📥', 'Importar backup'], ['instalar', '📲', 'Instalar app']];
+const MENU_SUP = [['hoje', '🏠', 'Painel'], ['lancar', '✍️', 'Lançar'], ['matriz', '🧮', 'Marcas & Categorias'], ['evolucao', '📈', 'Evolução'], ['ranking', '🏆', 'Ranking'], ['verbas', '💰', 'Verbas'], ['agenda', '📅', 'Agenda & Plano'], ['notas', '💬', '1:1'], ['sep', '', 'Gestão'], ['equipe', '👥', 'Equipe & Convites'], ['instalar', '📲', 'Instalar app']];
 const BOTTOM = [['hoje', '🏠', 'Hoje'], ['lancar', '✍️', 'Lançar'], ['verbas', '💰', 'Verbas'], ['agenda', '📅', 'Agenda'], ['mais', '☰', 'Mais']];
 const TITULOS = { hoje: 'Meu dia', lancar: 'Lançar', evolucao: 'Evolução', verbas: 'Conta corrente de verbas', agenda: 'Agenda & Plano de ação', ranking: 'Ranking', notas: 'Notas de 1:1', instalar: 'Instalar o app', matriz: 'Marcas & Categorias', metas: 'Metas & Período', equipe: 'Equipe & Convites', importar: 'Importar backup' };
 
@@ -259,7 +261,8 @@ function render() {
   $('#app').innerHTML = `
   <div class="shell">
     <nav class="side">
-      <div class="brand"><img src="icons/icon-192.png" alt=""> Mesa KA</div>
+      <div class="brand"><img src="../icons/icon-192.png" alt=""> Mesa KA</div>
+      ${S.sup ? '<a href="../" class="painel-link"><span>📊</span>Abrir o Mesa KA</a>' : ''}
       ${menu.map(([k, ic, t]) => (k === 'sep' ? `<div class="sep">${t}</div>` : `<a href="#${k}" class="${k === rota ? 'on' : ''}"><span>${ic}</span>${t}</a>`)).join('')}
       <div class="sep">Conta</div>
       <a href="#" id="tema2"><span>🌓</span>Tema claro/escuro</a>
@@ -288,12 +291,12 @@ function render() {
   window.scrollTo(0, 0);
 }
 const skel = () => `<div class="grid"><div class="skel"></div><div class="skel"></div><div class="skel" style="height:220px"></div></div>`;
-function trocarTema() { S.tema = S.tema === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = S.tema; try { localStorage.setItem('mka_tema', S.tema); } catch (e) {} render(); }
+function trocarTema() { S.tema = S.tema === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = S.tema; try { localStorage.setItem('mesaKaTema', S.tema === 'dark' ? 'escuro' : 'claro'); } catch (e) {} render(); }
 async function sair() { await sb.auth.signOut(); location.hash = ''; }
 function modalMais() {
   const menu = (S.sup ? MENU_SUP : MENU_VEND).filter(([k]) => k !== 'sep' && !['hoje', 'lancar', 'verbas', 'agenda'].includes(k));
   modal(`<h3>Mais</h3><div class="sheet-links">${menu.map(([k, ic, t]) => `<a href="#${k}" data-close>${ic} ${t}</a>`).join('')}
-  <a href="#" id="mt">🌓 Tema claro/escuro</a><a href="#" id="ms">🚪 Sair</a></div>`, () => {
+  ${S.sup ? '<a href="../">📊 Abrir o Mesa KA (painel completo)</a>' : ''}<a href="#" id="mt">🌓 Tema claro/escuro</a><a href="#" id="ms">🚪 Sair</a></div>`, () => {
     $('#mt').onclick = (e) => { e.preventDefault(); fecharModal(); trocarTema(); };
     $('#ms').onclick = (e) => { e.preventDefault(); fecharModal(); sair(); };
   });
@@ -383,7 +386,7 @@ function vPainel(v) {
       <div class="tw"><table><thead><tr><th></th><th>Vendedor</th><th class="r">Meta</th><th class="r">Efetivo</th><th class="r">Ating.</th><th class="r">Tend.</th><th class="r">Gap</th><th class="r">Meta/dia</th><th class="r">Visitas</th><th class="r">Positiv.</th><th class="r">Efetiv.</th><th class="r">Foco</th><th>Lançou</th></tr></thead><tbody>
       ${linhas.sort((a, b) => (b.R.at ?? -1) - (a.R.at ?? -1)).map(({ p, R }) => `<tr class="click" data-v="${p.id}"><td><span class="dot ${sem(R.at)}"></span></td><td><b>${esc(p.nome)}</b></td><td class="r">${fmtRk(R.meta)}</td><td class="r">${fmtRk(R.ef)}</td><td class="r"><span class="pill ${sem(R.at)}">${fmtP(R.at, 1)}</span></td><td class="r ${semMeta(R.tendP, 100)}">${fmtP(R.tendP, 0)}</td><td class="r">${fmtRk(R.gap)}</td><td class="r">${fmtRk(R.metaDia)}</td><td class="r ${semMeta(R.visP, S.periodo.meta_pct_visitas)}">${fmtP(R.visP, 0)}</td><td class="r ${semMeta(R.posP, S.periodo.meta_pct_positivacao)}">${fmtP(R.posP, 0)}</td><td class="r ${semMeta(R.efeP, S.periodo.meta_pct_efetivacao)}">${fmtP(R.efeP, 0)}</td><td class="r">${R.focoTotal ? R.focoBatidos + '/' + R.focoTotal : '—'}</td><td>${R.ultData ? brData(R.ultData).slice(0, 5) : '—'}</td></tr>`).join('')}
       </tbody></table></div>
-      ${!linhas.length ? `<div class="empty"><div class="ic">👥</div>Nenhum vendedor ainda. Comece por <a href="#importar">Importar backup</a> ou <a href="#equipe">Equipe & Convites</a>.</div>` : ''}
+      ${!linhas.length ? `<div class="empty"><div class="ic">👥</div>Nenhum vendedor ainda. Abra o <a href="../">Mesa KA</a> (os vendedores do painel aparecem aqui sozinhos) ou cadastre em <a href="#equipe">Equipe & Convites</a>.</div>` : ''}
     </div>
     <div class="card mt"><h2>Vendedor × Marca <small>% de atingimento</small></h2>
       <div class="tw"><table><thead><tr><th>Marca</th>${linhas.map(({ p }) => `<th class="r">${esc(primeiroNome(p.nome))}</th>`).join('')}<th class="r">Equipe</th></tr></thead><tbody>
@@ -404,7 +407,7 @@ function vLancar(v) {
   const aba = S.aba.lancar || 'ind';
   const l = S.d.ultLanc.get(vid) || {};
   const dataL = S.aba.lancarData || hoje();
-  const abas = [['ind', 'Indicadores'], ['marca', 'Marcas'], ['foco', 'Foco'], ['rede', 'Redes'], ['categoria', 'Categorias']];
+  const abas = [['ind', 'Indicadores'], ['marca', 'Marcas'], ['foco', 'Foco'], ['categoria', 'Categorias']];
   let corpo = '';
   if (aba === 'ind') {
     const campos = [['visitas_ag', 'Visitas agendadas'], ['visitas_real', 'Visitas realizadas'], ['posit_meta', 'Positivação — meta (clientes)'], ['posit_real', 'Positivação — realizada'], ['efetiv_real', 'Efetivação — realizada'], ['fora_rota', 'Fora de rota (efetivo)'], ['pedidos', 'Pedidos gerados']];
@@ -436,11 +439,11 @@ function vLancar(v) {
     try {
       let res;
       if (aba === 'ind') {
-        const f = new FormData(ev.target); const row = { mes: S.mes, data, vendedor_id: vid, obs: f.get('obs') || null, updated_at: new Date().toISOString() };
+        const f = new FormData(ev.target); const row = { mes: S.mes, data, vendedor_id: vid, obs: f.get('obs') || null, origem: 'app' };
         for (const k of ['visitas_ag', 'visitas_real', 'posit_meta', 'posit_real', 'efetiv_real', 'fora_rota', 'pedidos']) row[k] = Math.round(num(f.get(k)) || 0);
         res = await salvar('lancamentos', [row], 'data,vendedor_id');
       } else {
-        const rows = $$('[data-item]', v).map((i) => ({ it: i.dataset.item, val: num(i.value) })).filter((x) => x.val != null).map((x) => ({ mes: S.mes, data, vendedor_id: vid, tipo: aba, item: x.it, efetivo: x.val, updated_at: new Date().toISOString() }));
+        const rows = $$('[data-item]', v).map((i) => ({ it: i.dataset.item, val: num(i.value) })).filter((x) => x.val != null).map((x) => ({ mes: S.mes, data, vendedor_id: vid, tipo: aba, item: x.it, efetivo: x.val, origem: 'app' }));
         if (!rows.length) { bt.disabled = false; return toast('Nada para salvar'); }
         res = await salvar('vendas', rows, 'data,vendedor_id,tipo,item');
       }
@@ -474,7 +477,7 @@ async function vEvolucao(v) {
   const cor = getComputedStyle(document.documentElement);
   const tx2 = cor.getPropertyValue('--tx2').trim(), line = cor.getPropertyValue('--line').trim(), pri = cor.getPropertyValue('--pri').trim();
   Chart.defaults.color = tx2; Chart.defaults.borderColor = line;
-  new Chart($('#c1'), { type: 'line', data: { labels, datasets: [{ label: 'Realizado', data: real, borderColor: pri, backgroundColor: pri + '33', fill: true, tension: .25, spanGaps: true, pointRadius: 2 }, { label: 'Ideal', data: ideal, borderColor: '#facc15', borderDash: [6, 4], pointRadius: 0 }, { label: 'Meta', data: labels.map(() => R.meta), borderColor: tx2, borderWidth: 1, pointRadius: 0 }] }, options: { maintainAspectRatio: false, interaction: { mode: 'index', intersect: false }, plugins: { tooltip: { callbacks: { label: (c) => `${c.dataset.label}: ${fmtR(c.parsed.y)}` } } }, scales: { y: { ticks: { callback: (x) => fmtRk(x) } } } } });
+  new Chart($('#c1'), { type: 'line', data: { labels, datasets: [{ label: 'Realizado', data: real, borderColor: pri, backgroundColor: pri + '33', fill: true, tension: .25, spanGaps: true, pointRadius: 2 }, { label: 'Ideal', data: ideal, borderColor: getComputedStyle(document.documentElement).getPropertyValue('--warn').trim(), borderDash: [6, 4], pointRadius: 0 }, { label: 'Meta', data: labels.map(() => R.meta), borderColor: tx2, borderWidth: 1, pointRadius: 0 }] }, options: { maintainAspectRatio: false, interaction: { mode: 'index', intersect: false }, plugins: { tooltip: { callbacks: { label: (c) => `${c.dataset.label}: ${fmtR(c.parsed.y)}` } } }, scales: { y: { ticks: { callback: (x) => fmtRk(x) } } } } });
   // histórico
   try {
     let h = await q(sb.from('historico_mensal').select('*').order('mes'));
@@ -483,7 +486,7 @@ async function vEvolucao(v) {
     for (const x of h) { const o = pm.get(x.mes) || { meta: 0, ef: 0 }; o.meta += +x.meta; o.ef += +x.efetivo; pm.set(x.mes, o); }
     if (R.meta) pm.set(S.mes, { meta: R.meta, ef: R.ef, atual: S.mes === mesAtual() });
     const meses = [...pm.keys()].sort().slice(-12);
-    new Chart($('#c2'), { type: 'bar', data: { labels: meses.map((m) => nomeMes(m) + (pm.get(m).atual ? ' (atual)' : '')), datasets: [{ label: 'Atingimento %', data: meses.map((m) => pct(pm.get(m).ef, pm.get(m).meta)), backgroundColor: meses.map((m) => { const a = pct(pm.get(m).ef, pm.get(m).meta); return a >= 100 ? '#22c55e' : a >= 90 ? '#f5b301' : '#ef4444'; }), borderRadius: 8 }] }, options: { maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { callbacks: { label: (c) => fmtP(c.parsed.y) } } }, scales: { y: { beginAtZero: true, ticks: { callback: (x) => x + '%' } } } } });
+    new Chart($('#c2'), { type: 'bar', data: { labels: meses.map((m) => nomeMes(m) + (pm.get(m).atual ? ' (atual)' : '')), datasets: [{ label: 'Atingimento %', data: meses.map((m) => pct(pm.get(m).ef, pm.get(m).meta)), backgroundColor: meses.map((m) => { const a = pct(pm.get(m).ef, pm.get(m).meta); const c = getComputedStyle(document.documentElement); return (a >= 100 ? c.getPropertyValue('--ok') : a >= 90 ? c.getPropertyValue('--warn') : c.getPropertyValue('--bad')).trim(); }), borderRadius: 8 }] }, options: { maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { callbacks: { label: (c) => fmtP(c.parsed.y) } } }, scales: { y: { beginAtZero: true, ticks: { callback: (x) => x + '%' } } } } });
     $('#histTab').innerHTML = `<div class="tw"><table><thead><tr><th>Mês</th><th class="r">Meta</th><th class="r">Efetivo</th><th class="r">Ating.</th></tr></thead><tbody>${meses.map((m) => { const o = pm.get(m); return `<tr><td>${nomeMes(m)}${o.atual ? ' (parcial)' : ''}</td><td class="r">${fmtR(o.meta)}</td><td class="r">${fmtR(o.ef)}</td><td class="r"><span class="pill ${semMeta(pct(o.ef, o.meta), 100)}">${fmtP(pct(o.ef, o.meta))}</span></td></tr>`; }).join('')}</tbody></table></div>
       ${S.sup ? `<div class="row mt"><span class="muted small">No fim do mês, grave o fechamento para alimentar este histórico.</span><span class="sp"></span><button class="btn sm" id="fechar">🔒 Fechar mês ${nomeMes(S.mes)}</button></div>` : ''}`;
     const fb = $('#fechar'); if (fb) fb.onclick = fecharMes;
@@ -909,7 +912,7 @@ function bindInstalar() { const b = $('#btnInst'); if (b) b.onclick = async () =
 function vInstalar(v) { v.innerHTML = `<div class="card">${htmlInstalar()}</div>`; bindInstalar(); }
 
 /* ---------- inicialização ---------- */
-if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
+if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('../sw.js').catch(() => {});
 let iniciado; // undefined = ainda não decidiu
 sb.auth.onAuthStateChange((ev, session) => {
   if (ev === 'PASSWORD_RECOVERY') {
