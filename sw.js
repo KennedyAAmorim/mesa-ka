@@ -1,6 +1,6 @@
 // Mesa KA — service worker: abre rápido e funciona sem internet (dados sempre da rede quando houver).
-const VERSAO = 'mesa-ka-v2';
-const SHELL = ['./', './index.html', './nuvem.js', './ponte.js', './manifest.webmanifest',
+const VERSAO = 'mesa-ka-v3';
+const SHELL = ['./', './index.html', './nuvem.js', './ponte.js', './modo-vendedor.js', './manifest.webmanifest',
   './equipe/', './equipe/index.html', './equipe/app.js', './equipe/styles.css', './equipe/manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png', './vendor/supabase.js', './vendor/chart.umd.js'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(VERSAO).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())); });

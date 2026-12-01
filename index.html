@@ -36,6 +36,8 @@
     'mesaKA_mapa_lojas_v1','mesaKA_mensal_historico_v1','mesaKA_mensal_ui_v1','mesaKA_agenda_v1',
     'mesaKA_ui_v1','mesaKA_arena_v1','mesaKA_desfazerCapa_v1','mesaKA_mapa_malha_v1','mesaKA_mapa_bairros_v1'
   ];
+  /* vendedor: os números do painel vêm do supervisor (painel individual); na nuvem dele ficam só lembretes, tema e preferências */
+  if(window.MKA_PAPEL === 'vendedor') window.MKA_SYNC_KEYS = window.MKA_SYNC_KEYS.filter(function(k){ return /lembretes|tema|_ui_|agenda/.test(k); });
   var TRACK = {}; window.MKA_SYNC_KEYS.forEach(function(k){ TRACK[k]=1; });
   var DIRTY_KEY = 'mesaKA__dirty';
   var S = Storage.prototype, oSet = S.setItem, oRem = S.removeItem;
@@ -13208,4 +13210,5 @@ html.tema-claro .card.kpi:has(.qty-stepper)::after{ display:none; }
 })();
 </script>
 <script src="ponte.js"></script>
+<script src="modo-vendedor.js"></script>
 </body></html>

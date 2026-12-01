@@ -744,7 +744,7 @@ async function vEquipe(v) {
   await carregarPerfis();
   let conv = [];
   try { conv = await q(sb.from('convites').select('*').is('usado_por', null).gt('expira_em', new Date().toISOString()).order('created_at', { ascending: false })); } catch (e) {}
-  const base = location.origin + location.pathname;
+  const base = location.origin + location.pathname.replace(/equipe\/?$/, '');
   const linkDe = (c) => `${base}?convite=${c}`;
   v.innerHTML = `
   <div class="card"><h2>Adicionar vendedor</h2><form id="fe" class="fg">

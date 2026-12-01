@@ -9,6 +9,10 @@
   var sb = window.MKA_SB = supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
   var resolver; window.MKA_AUTH = new Promise(function(r){ resolver = r; });
   document.documentElement.classList.add('mka-trava');
+  /* papel (supervisor/vendedor) da última vez: decide cedo o que sincronizar e o que mostrar */
+  var papelSalvo = null; try{ papelSalvo = localStorage.getItem('mka_papel'); }catch(e){}
+  window.MKA_PAPEL = papelSalvo || 'supervisor';
+  if(window.MKA_PAPEL === 'vendedor') document.documentElement.classList.add('mka-vendedor');
 
   var css = document.createElement('style');
   css.textContent =
@@ -88,7 +92,13 @@
     if(!s){ telaLogin(); return; }
     var sup = false, ok = true;
     try{ var r = await sb.rpc('is_sup'); if(r.error) throw r.error; sup = !!r.data; }catch(e){ ok = false; }
-    if(ok && !sup){ location.replace('equipe/'); return; }
+    var papel = ok ? (sup ? 'supervisor' : 'vendedor') : (papelSalvo || 'supervisor');
+    if(papel !== papelSalvo){
+      try{ localStorage.setItem('mka_papel', papel); }catch(e){}
+      // trocou de conta neste aparelho: começa limpo para não misturar dados
+      if(papelSalvo){ try{ Object.keys(localStorage).forEach(function(k){ if(/^mesaKA|^lembretesDashboard/.test(k)) localStorage.removeItem(k); }); }catch(e){} }
+      location.reload(); return;
+    }
     window.MKA_USER = s.user;
     document.documentElement.classList.remove('mka-trava');
     var el = document.getElementById('mkaLogin'); if(el) el.remove();
@@ -144,10 +154,31 @@
     var menu = document.getElementById('tbMenu'); if(!menu){ return setTimeout(addMenu, 800); }
     if(document.getElementById('tbBtnEquipe')) return;
     function bt(id, txt, fn){ var b = document.createElement('button'); b.type = 'button'; b.id = id; b.textContent = txt; b.addEventListener('click', fn); menu.appendChild(b); }
-    bt('tbBtnEquipe', '👥 Equipe, convites e lançamentos', function(){ location.href = 'equipe/#equipe'; });
-    bt('tbBtnInstalar', '📲 Instalar o app', function(){ location.href = 'equipe/#instalar'; });
-    bt('tbBtnSair', '🚪 Sair da conta', async function(){ await sb.auth.signOut(); location.reload(); });
+    if(window.MKA_PAPEL !== 'vendedor') bt('tbBtnEquipe', '👥 Equipe e convites', function(){ location.href = 'equipe/#equipe'; });
+    bt('tbBtnInstalar', '📲 Instalar o app', instalar);
+    bt('tbBtnSair', '🚪 Sair da conta', async function(){ await sb.auth.signOut(); try{ localStorage.removeItem('mka_papel'); }catch(e){} location.reload(); });
   })();
+
+  /* ---------- instruções de instalação (iPhone, Android, Mac, Windows) ---------- */
+  var promptInst = null;
+  window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); promptInst = e; });
+  function instalar(){
+    var u = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(u) || (/Macintosh/.test(u) && navigator.maxTouchPoints > 1);
+    var passos = ios ? ['Abra este link no <b>Safari</b> (se veio pelo WhatsApp: ⋯ → Abrir no Safari).', 'Toque em <b>Compartilhar</b> (quadrado com seta ↑).', 'Toque em <b>Adicionar à Tela de Início</b> → <b>Adicionar</b>.']
+      : /Android/.test(u) ? ['Abra este link no <b>Chrome</b>.', 'Toque no menu <b>⋮</b>.', 'Toque em <b>Instalar app</b> (ou Adicionar à tela inicial).']
+      : ['No <b>Chrome</b> ou <b>Edge</b>: clique no ícone de instalar (monitor com seta) na barra de endereço.', 'Ou menu ⋮ → <b>Transmitir, salvar e compartilhar → Instalar página como app</b>.', 'No Safari do Mac: <b>Arquivo → Adicionar ao Dock</b>.'];
+    var ov = document.createElement('div'); ov.className = 'mka-dlg-ov'; ov.id = 'mkaInst';
+    ov.style.cssText = 'position:fixed;inset:0;z-index:100000;background:rgba(22,33,27,.35);display:flex;align-items:center;justify-content:center;padding:20px';
+    ov.innerHTML = '<div style="width:min(440px,100%);background:var(--surface,#fff);color:var(--text);border:1px solid var(--border-soft);border-radius:18px;padding:22px;font-family:Inter,sans-serif">' +
+      '<h3 style="margin:0 0 12px;font:700 17px Sora,sans-serif">📲 Instalar o Mesa KA</h3>' +
+      (promptInst ? '<button type="button" id="mkaInstJa" class="btn-primary" style="width:100%;justify-content:center;margin-bottom:12px">Instalar agora</button>' : '') +
+      passos.map(function(p, i){ return '<div style="display:flex;gap:10px;margin:10px 0;font-size:14px;line-height:1.45"><b style="flex:none;width:24px;height:24px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:12px">' + (i + 1) + '</b><span>' + p + '</span></div>'; }).join('') +
+      '<div style="font-size:12px;color:var(--text-faint);margin-top:12px">Link: ' + esc(location.origin + location.pathname) + '</div>' +
+      '<div style="text-align:right;margin-top:14px"><button type="button" class="btn-outline" style="width:auto" id="mkaInstFechar">Fechar</button></div></div>';
+    document.body.appendChild(ov);
+    ov.querySelector('#mkaInstFechar').onclick = function(){ ov.remove(); };
+    var ja = ov.querySelector('#mkaInstJa'); if(ja) ja.onclick = async function(){ promptInst.prompt(); await promptInst.userChoice; promptInst = null; ov.remove(); };
+  }
 
   if('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(function(){});
 })();

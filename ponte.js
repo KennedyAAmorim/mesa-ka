@@ -95,6 +95,95 @@
     return aplicados;
   }
 
+  /* ---------- PUXAR verbas lançadas pelos vendedores no painel deles ---------- */
+  async function puxarVerbas(mapa){
+    var LS_V = 'mesaKA__ponteVerbas';
+    var desde = ler(LS_V, null) || '1970-01-01T00:00:00Z';
+    var rows = await q(sb.from('verbas').select('*').eq('origem', 'app').not('ref', 'is', null).gt('created_at', desde).order('created_at').limit(2000));
+    if(!rows.length) return 0;
+    var cc = state.contaCorrente; if(!cc || !Array.isArray(cc.lancamentos)) return 0;
+    var idx = {}; mapa.forEach(function(pid, i){ idx[pid] = i; });
+    var tem = {}; cc.lancamentos.forEach(function(l){ if(l && l.ref) tem[l.ref] = 1; });
+    var novos = 0, maxT = desde, quem = {};
+    rows.forEach(function(r){
+      if(r.created_at > maxT) maxT = r.created_at;
+      var i = idx[r.vendedor_id]; if(i == null || tem[r.ref]) return;
+      if(typeof cc.proximoId !== 'number') cc.proximoId = cc.lancamentos.reduce(function(m, l){ return Math.max(m, (l && l.id) || 0); }, 0) + 1;
+      cc.lancamentos.push({ id: cc.proximoId++, vendedorIdx: i, fornecedor: r.fornecedor || 'NESTLÉ', clienteRede: r.cliente_rede || '', referencia: r.referencia || '',
+        data: r.data || hoje(), historico: r.historico || '', tipo: r.tipo === 'credito' ? 'credito' : 'debito', valor: n(r.valor), categoria: r.categoria || 'Outros',
+        status: r.status || 'Pendente', obs: r.obs || '', ref: r.ref });
+      tem[r.ref] = 1; novos++; quem[state.vendedores[i].nome] = 1;
+    });
+    gravar(LS_V, maxT);
+    if(novos){
+      if(typeof saveState === 'function') saveState();
+      if(typeof renderAll === 'function') try{ renderAll(); }catch(e){}
+      aviso('💰 ' + novos + ' verba(s) lançada(s) pela equipe: ' + Object.keys(quem).join(', '));
+    }
+    return novos;
+  }
+
+  /* ---------- painel individual: a parte do painel que é de cada vendedor ---------- */
+  function fatia(i){
+    var s = JSON.parse(JSON.stringify(state));
+    var v = s.vendedores[i];
+    s.vendedores = [v];
+    s.filtroVendedor = 0;   // o painel do vendedor já abre filtrado nele (campos editáveis)
+    ['categoriasDetalhadas', 'categoriasFoco'].forEach(function(k){
+      (s[k] || []).forEach(function(c){
+        var pv = c.porVendedor || [];
+        var tot = pv.reduce(function(a, x){ return a + n(x && x.meta); }, 0), meu = pv[i] || { meta: 0, efetivo: 0 };
+        if(c.metaDia != null) c.metaDia = Array.isArray(c.metaDiaPorVendedor) ? n(c.metaDiaPorVendedor[i]) : (tot ? n(c.metaDia) * n(meu.meta) / tot : 0);
+        if(Array.isArray(c.metaDiaPorVendedor)) c.metaDiaPorVendedor = [n(c.metaDiaPorVendedor[i])];
+        c.porVendedor = [meu];
+      });
+    });
+    s.redesDetalhadas = (s.redesDetalhadas || []).map(function(r){
+      var pv = (r.porVendedor || [])[i];
+      if(!pv || !(n(pv.meta) || n(pv.efetivo))) return null;
+      return Object.assign({}, r, { porVendedor: [pv], meta: n(pv.meta), efetivo: n(pv.efetivo) });
+    }).filter(Boolean);
+    var cc = s.contaCorrente;
+    if(cc){
+      cc.lancamentos = (cc.lancamentos || []).filter(function(l){ return l && l.vendedorIdx === i; }).map(function(l){ return Object.assign({}, l, { vendedorIdx: 0 }); });
+      cc.saldoInicialPorVendedor = [n((cc.saldoInicialPorVendedor || [])[i])];
+      cc.filtros = Object.assign({}, cc.filtros || {}, { clienteRede: 'todos' });
+    }
+    // indicadores da mesa = os do próprio vendedor
+    var cp = v.capaIndicadores, pi = v.produtividadeInd || {};
+    if(cp && cp.layout === 2){
+      s.visitas = Object.assign({}, s.visitas, { agendadas: n(cp.visitas && cp.visitas.agendadas), realizadas: n(cp.visitas && cp.visitas.realizadas), metaDia: n(cp.visitas && cp.visitas.metaDia), tendencia: n(cp.visitas && cp.visitas.tendencia) });
+      s.positivacao = Object.assign({}, s.positivacao, { meta: n(cp.positivacao && cp.positivacao.agendadas), realizado: n(cp.positivacao && cp.positivacao.realizadas) });
+      s.efetivacao = Object.assign({}, s.efetivacao, { meta: n(cp.efetivacao && cp.efetivacao.agendadas), realizado: n(cp.efetivacao && cp.efetivacao.realizadas) });
+      s.foraDeRota = Object.assign({}, s.foraDeRota, { meta: n(cp.fora && cp.fora.meta), efetivo: n(cp.fora && cp.fora.efetivo) });
+    }else{
+      s.visitas = Object.assign({}, s.visitas, { agendadas: n(pi.visitasAgendadas), realizadas: n(pi.visitasRealizadas) });
+      s.positivacao = Object.assign({}, s.positivacao, { meta: n(pi.metaPositivacao), realizado: n(pi.efetivoPositivacao) });
+      s.efetivacao = Object.assign({}, s.efetivacao, { meta: n(pi.metaPositivacao), realizado: n(pi.efetivacao) });
+    }
+    function pc(a, b){ return b ? a / b * 100 : 0; }
+    if(s.visitas) s.visitas.atingPercent = pc(n(s.visitas.realizadas), n(s.visitas.agendadas));
+    if(s.positivacao) s.positivacao.atingPercent = pc(n(s.positivacao.realizado), n(s.positivacao.meta));
+    if(s.efetivacao) s.efetivacao.atingPercent = pc(n(s.efetivacao.realizado), n(s.efetivacao.meta));
+    if(s.foraDeRota) s.foraDeRota.atingPercent = pc(n(s.foraDeRota.efetivo), n(s.foraDeRota.meta));
+    if(s.periodo && v.performanceGeral != null) s.periodo.performanceRelogio = v.performanceGeral;
+    return s;
+  }
+  async function enviarPaineis(mapa){
+    // cada lançamento de verba do painel ganha uma identificação: o vendedor não reenvia o que já veio daqui
+    var cc = state.contaCorrente, marcou = false;
+    ((cc && cc.lancamentos) || []).forEach(function(l){ if(l && !l.ref){ l.ref = 'sup:' + (l.id != null ? l.id : Math.random().toString(36).slice(2)); marcou = true; } });
+    if(marcou && typeof saveState === 'function') saveState();
+    var hs = ler('mesaKA__paineisHash', {}), mudou = false;
+    for(var i = 0; i < state.vendedores.length; i++){
+      var f = fatia(i), h = hash(JSON.stringify(f));
+      if(hs[mapa[i]] === h) continue;
+      await q(sb.from('paineis').upsert({ vendedor_id: mapa[i], state: f }, { onConflict: 'vendedor_id' }));
+      hs[mapa[i]] = h; mudou = true;
+    }
+    if(mudou) gravar('mesaKA__paineisHash', hs);
+  }
+
   /* ---------- ENVIAR metas e realizados do painel ---------- */
   async function enviar(mes, mapa){
     var per = state.periodo || {};
@@ -131,8 +220,9 @@
   }
 
   async function rodar(){
-    if(rodando || document.hidden) return;
+    if(rodando || document.hidden || window.MKA_PAPEL === 'vendedor') return;
     if(typeof state === 'undefined' || !state || !Array.isArray(state.vendedores) || !state.vendedores.length) return;
+    if(state.vendedores.every(function(v){ return /^Vendedor KA \d+$/i.test(String(v.nome || '').trim()); })) return;   // ainda são os dados de exemplo (antes de Restaurar)
     if(window.__amVisualizando || window.__amTrocando || window.__MKA_congelado) return;   // vendo mês anterior / recarregando
     var ini = deBr(state.periodo && state.periodo.inicio); if(!ini) return;
     var mes = ini.slice(0, 7);
@@ -140,7 +230,9 @@
     try{
       var mapa = await mapearPerfis();
       await puxar(mes, mapa);
+      await puxarVerbas(mapa);
       await enviar(mes, mapa);
+      await enviarPaineis(mapa);
     }catch(e){ console.warn('Ponte equipe:', e); }
     rodando = false;
   }
