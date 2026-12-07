@@ -1,5 +1,5 @@
 // Mesa KA — service worker: abre rápido e funciona sem internet (dados sempre da rede quando houver).
-const VERSAO = 'mesa-ka-v5';
+const VERSAO = 'mesa-ka-v6';
 const SHELL = ['./', './index.html', './nuvem.js', './ponte.js', './modo-vendedor.js', './acesso.js', './manifest.webmanifest',
   './equipe/', './equipe/index.html', './equipe/app.js', './equipe/styles.css', './equipe/manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png', './vendor/supabase.js', './vendor/chart.umd.js'];
