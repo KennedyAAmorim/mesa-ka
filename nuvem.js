@@ -59,7 +59,7 @@
       (modo === 'criar' ? '<label>Seu nome</label><input name="nome" required autocomplete="name">' : '') +
       '<label>E-mail</label><input name="email" type="email" required autocomplete="email" inputmode="email">' +
       '<label>Senha</label><input name="senha" type="password" minlength="6" required autocomplete="' + (modo === 'criar' ? 'new-password' : 'current-password') + '">' +
-      (modo === 'criar' ? '<label>Código de convite</label><input name="convite" value="' + esc(conv) + '" style="text-transform:uppercase"><div class="h">Vendedor: o código vem no link do convite. <b>Supervisor no primeiro acesso:</b> deixe em branco.</div>' : '') +
+      (modo === 'criar' ? '<label>Código de convite</label><input name="convite" value="' + esc(conv) + '" style="text-transform:uppercase"><div class="h">O código vem no link de convite que o supervisor enviou. Sem convite não é possível criar conta.</div>' : '') +
       '<button class="go" type="submit">' + (modo === 'criar' ? 'Criar conta' : 'Entrar') + '</button>' +
       (modo === 'entrar' ? '<button type="button" class="lk" id="mkaEsqueci">Esqueci a senha</button>' : '') + '</form>';
     el.querySelectorAll('[data-m]').forEach(function(b){ b.onclick = function(){ telaLogin(b.dataset.m); }; });
