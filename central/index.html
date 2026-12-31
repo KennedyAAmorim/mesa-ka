@@ -58,7 +58,7 @@ main{padding:18px max(20px,env(safe-area-inset-right)) 48px 24px;max-width:1240p
 <div id="app" hidden>
 <nav id="nav" aria-label="Principal">
   <i id="ind"></i>
-  <div class="emp"><svg viewBox="0 0 26 26" aria-hidden="true"><path fill="#fff" d="M2 13h11v11H2z"/><path fill="#d8a0df" d="M13 2h11v11H13z"/></svg><div><strong>Nordesa</strong><small>Central Mesa KA</small></div></div>
+  <div class="emp"><img class="lgo" src="nordesa.png" alt="Nordesa Distribuição, Nestlé Faz Bem"><img class="lgs" src="nordesa-simbolo.png" alt="Nordesa"><small>Central Mesa KA</small></div>
   <a href="#painel" data-v="painel"><svg class="i" viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg><span>Números</span><b></b></a>
   <a href="#verbas" data-v="verbas"><svg class="i" viewBox="0 0 24 24"><path d="M5 3h10l4 4v14H5zM9 13l2 2 4-4"/></svg><span>Verbas</span><b id="nVerbas"></b></a>
   <a href="#historico" data-v="historico"><svg class="i" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.5-5.8L4 8.500M4 4v4.500h4.500M12 8v4.500l3 2"/></svg><span>Histórico</span><b id="nHist"></b></a>
@@ -69,7 +69,7 @@ main{padding:18px max(20px,env(safe-area-inset-right)) 48px 24px;max-width:1240p
   <button class="brand" data-a="conta" title="Minha conta e sair"><i id="ava">KA</i><div><strong id="meuNome"></strong><small id="quem"></small><em>Sair da conta</em></div></button>
 </nav>
 <main>
-  <header id="top"><div class="t"><div class="empT">Nordesa<button id="euTopo" data-a="conta"></button></div><h1 id="tit">Números</h1><p class="mut s" id="sub">Carregando seus dados…</p></div><div id="acts"></div></header>
+  <header id="top"><div class="t"><div class="empT"><img src="nordesa.png" alt="Nordesa Distribuição, Nestlé Faz Bem"><button id="euTopo" data-a="conta"></button></div><h1 id="tit">Números</h1><p class="mut s" id="sub">Carregando seus dados…</p></div><div id="acts"></div></header>
   <div class="corpo"><div id="aviso"></div>
   <style>
   .hero .big{font-size:clamp(44px,7vw,64px);font-weight:800;letter-spacing:-.04em;line-height:1}
@@ -127,8 +127,8 @@ h2{font-weight:600;font-size:19px;letter-spacing:-.015em}h3{font-weight:600}
 .tag.ok{background:#dcf5ea;color:#0a6844}.selo.ok{background:#0c7a50}
 .trilho .f i,.trilho .f::before{background:var(--go)}
 #app{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:100dvh;background:#000}
-#nav{position:sticky;top:0;height:100dvh;margin:0;border-radius:0;padding:22px 14px 14px;background:#000;box-shadow:none;color:#c4c4ca;gap:4px;overflow-y:auto;scrollbar-width:none}
-.emp{display:flex;align-items:center;gap:11px;padding:0 10px 18px;color:#fff;border-bottom:1px solid #ffffff1f;margin-bottom:14px}.emp svg{width:26px;height:26px;flex:none}.emp strong{display:block;font-size:22px;font-weight:600;letter-spacing:-.03em;line-height:1.1}.emp small{display:block;font-size:13px;color:#a5a5ad}
+#nav{position:sticky;z-index:20;top:0;height:100dvh;margin:0;border-radius:0;padding:22px 14px 14px;background:#000;box-shadow:none;color:#c4c4ca;gap:4px;overflow-y:auto;scrollbar-width:none}
+.emp{padding:2px 10px 16px;border-bottom:1px solid #ffffff1f;margin-bottom:14px}.emp img{display:block;width:100%;height:auto}.emp .lgs{display:none}.emp small{display:block;font-size:13px;color:#a5a5ad;margin-top:10px}.empT img{height:54px;width:auto;flex:none}
 #nav a{border-radius:12px;min-height:46px;transition:color .3s,background .3s}#nav a svg{transition:transform .45s var(--ease)}#nav a:hover{background:none;color:#fff}#nav a:hover svg{transform:translateX(3px)}
 #nav a[aria-current=page]{background:none;box-shadow:none;color:#fff}#nav a[aria-current=page] svg{color:var(--lil)}
 #ind{position:absolute;left:0;top:0;z-index:0;border-radius:12px;background:#ffffff1c;box-shadow:inset 0 0 0 1px #ffffff17;transition:transform .55s var(--ease),width .55s var(--ease),height .55s var(--ease);pointer-events:none}
@@ -154,7 +154,7 @@ label>input,label>select,label>textarea{background:#f4f4f4;border-color:#c9c9cf}
 #pop{background:#fff;border-radius:18px;flex:none}#pop.ani{animation:pp .7s var(--ease)}@keyframes pp{from{transform:translateY(18px);opacity:0;filter:blur(8px)}}
 #porta{background:#000}.lg{border-radius:28px;padding:32px 28px;animation:sobe .8s var(--ease)}@keyframes sobe{from{transform:translateY(24px);opacity:0;filter:blur(8px)}}.lg h1{font-size:30px;font-weight:600;letter-spacing:-.03em}.lg .logo{background:#6142ff;font-weight:600}
 #euTopo,.empT{display:none}
-@media(max-width:900px){#app{grid-template-columns:76px minmax(0,1fr)}#nav{padding:16px 8px 12px;overflow:visible}#nav a span,#nav a[data-v] span,.emp div,.brand div,#nav .foot{display:none}.emp{justify-content:center;padding:0 0 16px}#nav a{justify-content:center;padding:0}#nav a b{position:absolute;top:3px;right:6px}#nav .brand{justify-content:center;margin-top:auto;padding:12px 0 0}#pop{left:88px}}
+@media(max-width:900px){#app{grid-template-columns:76px minmax(0,1fr)}#nav{padding:16px 8px 12px;overflow:visible}#nav a span,#nav a[data-v] span,.emp small,.emp .lgo,.brand div,#nav .foot{display:none}.emp{padding:0 4px 14px}.emp .lgs{display:block}#nav a{justify-content:center;padding:0}#nav a b{position:absolute;top:3px;right:6px}#nav .brand{justify-content:center;margin-top:auto;padding:12px 0 0}#pop{left:88px}}
 @media(max-width:640px) and (pointer:coarse){#app{display:block}#nav{position:fixed;z-index:20;top:auto;bottom:max(10px,env(safe-area-inset-bottom));left:12px;right:12px;height:auto;padding:6px;flex-direction:row;border-radius:24px;box-shadow:0 14px 34px -8px #0009,0 0 0 1px #ffffff26}#nav .emp,#nav .brand{display:none}#nav a{flex:1;flex-direction:column;gap:2px;min-height:52px;font-size:13px;border-radius:18px;justify-content:center}#nav a[data-v] span{display:block}#nav a b{top:2px;right:18%}#ind{border-radius:18px}
 #pop{left:12px}main{padding-top:env(safe-area-inset-top)}.empT{display:flex;width:100%;justify-content:space-between;align-items:center;gap:12px;font-size:20px;font-weight:600;letter-spacing:-.03em;margin-bottom:12px}#euTopo{display:block;color:var(--lil);letter-spacing:0;min-height:44px;text-align:right}#top{padding:10px 16px 28px}#top .t{width:100%}.corpo{border-radius:26px 26px 0 0;padding:20px 14px 120px}.card{padding:18px}}
 @media(max-width:560px){#acts{width:100%}#top h1{font-size:40px}}
@@ -163,7 +163,7 @@ label>input,label>select,label>textarea{background:#f4f4f4;border-color:#c9c9cf}
 <div id="toast" role="status"></div>
 <input type="file" id="pdfs" accept="application/pdf,.pdf" multiple hidden>
 <script src="../vendor/supabase.js"></script>
-<script src="capa.js?v=0eaee04288"></script>
-<script src="app.js?v=0eaee04288"></script>
+<script src="capa.js?v=b61391e4ca"></script>
+<script src="app.js?v=b61391e4ca"></script>
 </body>
 </html>
