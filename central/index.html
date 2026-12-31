@@ -5,13 +5,13 @@
 <title>Central Mesa KA</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#e6e8ec">
+<meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Central KA">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="../icons/icon-192.png">
 <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
 <style>
 /* Mesma família do Mesa KA: prata, cartões brancos, barra grafite em vidro. Um só tema, claro. */
 :root{--bg:#e6e8ec;--card:#fff;--soft:#f3f4f6;--line:#e2e4e9;--ink:#1c1e22;--mut:#5d626b;--dark:#2a2d32;--go:#0b5f41;--gosoft:#e0f1e9;--ok:#0c7a50;--warn:#94600a;--warnsoft:#fbf0d9;--bad:#c22a45;--badsoft:#fbe5e9;--sh:0 1px 2px #1c1e2214,0 10px 28px -14px #1c1e2233}
@@ -57,7 +57,8 @@ main{padding:18px max(20px,env(safe-area-inset-right)) 48px 24px;max-width:1240p
 <div id="porta"></div>
 <div id="app" hidden>
 <nav id="nav" aria-label="Principal">
-  <button class="brand" data-a="conta" title="Minha conta e sair"><i id="ava">KA</i><div><strong id="meuNome">Central Mesa KA</strong><small id="quem"></small><em>Sair da conta</em></div></button>
+  <i id="ind"></i>
+  <div class="emp"><svg viewBox="0 0 26 26" aria-hidden="true"><path fill="#fff" d="M2 13h11v11H2z"/><path fill="#d8a0df" d="M13 2h11v11H13z"/></svg><div><strong>Nordesa</strong><small>Central Mesa KA</small></div></div>
   <a href="#painel" data-v="painel"><svg class="i" viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg><span>Números</span><b></b></a>
   <a href="#verbas" data-v="verbas"><svg class="i" viewBox="0 0 24 24"><path d="M5 3h10l4 4v14H5zM9 13l2 2 4-4"/></svg><span>Verbas</span><b id="nVerbas"></b></a>
   <a href="#historico" data-v="historico"><svg class="i" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.5-5.8L4 8.500M4 4v4.500h4.500M12 8v4.500l3 2"/></svg><span>Histórico</span><b id="nHist"></b></a>
@@ -65,10 +66,11 @@ main{padding:18px max(20px,env(safe-area-inset-right)) 48px 24px;max-width:1240p
   <a href="#equipe" data-v="equipe"><svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-4 3-6 6.500-6s5.900 2 6.500 6M16 5a3.500 3.500 0 0 1 0 6.500M18 14.500c2 .7 3.200 2.600 3.500 5.500"/></svg><span>Equipe</span><b></b></a>
   <div id="pop" role="status" hidden></div>
   <div class="foot" id="sync">Conectando…</div>
+  <button class="brand" data-a="conta" title="Minha conta e sair"><i id="ava">KA</i><div><strong id="meuNome"></strong><small id="quem"></small><em>Sair da conta</em></div></button>
 </nav>
 <main>
-  <header id="top"><div class="t"><button id="euTopo" data-a="conta"></button><h1 id="tit">Números</h1><p class="mut s" id="sub">Carregando seus dados…</p></div><div id="acts"></div></header>
-  <div id="aviso"></div>
+  <header id="top"><div class="t"><div class="empT">Nordesa<button id="euTopo" data-a="conta"></button></div><h1 id="tit">Números</h1><p class="mut s" id="sub">Carregando seus dados…</p></div><div id="acts"></div></header>
+  <div class="corpo"><div id="aviso"></div>
   <style>
   .hero .big{font-size:clamp(44px,7vw,64px);font-weight:800;letter-spacing:-.04em;line-height:1}
   .bar{height:12px;border-radius:99px;background:#e8eaee;position:relative}.bar>i{display:block;height:100%;border-radius:99px;background:currentColor;min-width:4px}
@@ -85,7 +87,7 @@ main{padding:18px max(20px,env(safe-area-inset-right)) 48px 24px;max-width:1240p
   @media(max-width:600px){.hd{display:none}}
   </style>
   <div id="view"><section class="card"><p class="mut">Buscando os números salvos…</p></section></div>
-</main>
+</div></main>
 </div>
 <style>
 .vb{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;text-align:left;border:0;width:100%;align-items:start}.vb:hover{box-shadow:0 2px 4px #1c1e221f,0 16px 34px -14px #1c1e2255}.vb .tag{justify-self:end}.vb .val{font-size:21px;font-weight:700;letter-spacing:-.02em}
@@ -115,11 +117,53 @@ label>[aria-invalid=true]{border-color:var(--bad);box-shadow:0 0 0 3px var(--bad
 .lcli{display:flex;align-items:center;gap:10px;border-top:1px solid var(--line)}.lcli:first-of-type{border-top:0}.lcli .ln{border:0;flex:1}.lcli .btn{flex:none}.filt{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:8px}
 .memb{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}.memb .sel{flex:1 1 130px}.memb input.sel{flex:0 1 96px;font-weight:400}
 </style>
+<style>
+@font-face{font-family:"Inter Tight";src:url(fontes/inter-tight.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{--bg:#fff;--soft:#f4f4f4;--line:#e4e4e6;--ink:#141414;--mut:#5c5c61;--dark:#141414;--go:#6142ff;--gosoft:#ece8ff;--ok:#0c7a50;--sh:none;--lil:#d8a0df;--ease:cubic-bezier(.21,.47,.32,.98)}
+body{background:#000;font-family:"Inter Tight",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15.5px;line-height:1.45}
+:focus-visible{outline-color:#8b70ff}
+h2{font-weight:600;font-size:19px;letter-spacing:-.015em}h3{font-weight:600}
+.btn{transition:background .3s,color .3s,border-color .3s,transform .3s var(--ease)}.btn:active{transform:scale(.97)}.btn.go:hover{background:#4f31e6}
+.tag.ok{background:#dcf5ea;color:#0a6844}.selo.ok{background:#0c7a50}
+.trilho .f i,.trilho .f::before{background:var(--go)}
+#app{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:100dvh;background:#000}
+#nav{position:sticky;top:0;height:100dvh;margin:0;border-radius:0;padding:22px 14px 14px;background:#000;box-shadow:none;color:#c4c4ca;gap:4px;overflow-y:auto;scrollbar-width:none}
+.emp{display:flex;align-items:center;gap:11px;padding:0 10px 18px;color:#fff;border-bottom:1px solid #ffffff1f;margin-bottom:14px}.emp svg{width:26px;height:26px;flex:none}.emp strong{display:block;font-size:22px;font-weight:600;letter-spacing:-.03em;line-height:1.1}.emp small{display:block;font-size:13px;color:#a5a5ad}
+#nav a{border-radius:12px;min-height:46px;transition:color .3s,background .3s}#nav a svg{transition:transform .45s var(--ease)}#nav a:hover{background:none;color:#fff}#nav a:hover svg{transform:translateX(3px)}
+#nav a[aria-current=page]{background:none;box-shadow:none;color:#fff}#nav a[aria-current=page] svg{color:var(--lil)}
+#ind{position:absolute;left:0;top:0;z-index:0;border-radius:12px;background:#ffffff1c;box-shadow:inset 0 0 0 1px #ffffff17;transition:transform .55s var(--ease),width .55s var(--ease),height .55s var(--ease);pointer-events:none}
+#nav a>*{position:relative;z-index:1}#nav a b{background:#fff;color:#141414}
+#nav .foot{border:0;margin-top:auto;color:#a5a5ad;padding:10px 12px}
+#nav .brand{flex:none;border-top:1px solid #ffffff1f;border-radius:0;margin:0;padding:14px 8px 4px;color:#fff;transition:opacity .3s}#nav .brand:hover{background:none;opacity:.8}#nav .brand i{border:0;background:#6142ff}.brand small{color:#a5a5ad}.brand em{color:var(--lil)}
+.ava{background:#6142ff}
+main{max-width:none;margin:0;padding:0;display:flex;flex-direction:column;background:#000}
+#top{color:#fff;flex-direction:column;justify-content:center;text-align:center;gap:14px;margin:0;padding:clamp(38px,6vw,72px) 24px clamp(34px,5vw,58px)}
+#top .t{flex:none;display:flex;flex-direction:column;align-items:center;max-width:860px}
+#top h1{font-size:clamp(40px,5.4vw,66px);font-weight:600;letter-spacing:-.035em;line-height:1.08;order:2}
+#sub{order:1;color:#b9b9c0;font-size:15.5px;margin-bottom:14px}#sub::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--lil);margin-right:9px;vertical-align:1px}
+#acts{justify-content:center;margin-top:8px}#acts .btn:not(.go),#acts .sel{background:#ffffff17;border-color:#ffffff24;color:#fff}#acts .btn:not(.go):hover{background:#ffffff2b}#acts .sel option{color:#141414;background:#fff}
+.corpo{flex:1;background:#fff;border-radius:30px 0 0 0;padding:34px max(24px,(100% - 1180px)/2) 60px}
+.card{border-radius:24px;background:#f4f4f4;border:1px solid #e9e9eb;padding:24px}.card .kpi,.card .item{background:#fff}.kpi{border-radius:16px}.kpi strong{font-weight:600;font-size:21px}
+.hero .big{font-weight:600;letter-spacing:-.05em}.bar{background:#dedee2}.cols i{background:#bcb0ff}
+.seg{background:#f4f4f4;border:1px solid #e9e9eb;border-radius:16px}.seg button{transition:color .3s,background .3s}
+.vb{border:1px solid #e9e9eb;transition:transform .3s ease-out,box-shadow .3s ease-out}.vb:hover{transform:translateY(-4px);box-shadow:0 20px 40px #0000001a}.vb .val{font-weight:600}
+dialog[open]{animation:ent .55s var(--ease)}dialog::backdrop{background:#000000a6}
+@keyframes ent{from{transform:translateX(60px);opacity:0}}
+label>input,label>select,label>textarea{background:#f4f4f4;border-color:#c9c9cf}.item label>input,.item label>select{background:#fff}
+.selo{border-radius:20px}.selo strong{font-weight:600}.dh h2{font-size:22px}
+#pop{background:#fff;border-radius:18px;flex:none}#pop.ani{animation:pp .7s var(--ease)}@keyframes pp{from{transform:translateY(18px);opacity:0;filter:blur(8px)}}
+#porta{background:#000}.lg{border-radius:28px;padding:32px 28px;animation:sobe .8s var(--ease)}@keyframes sobe{from{transform:translateY(24px);opacity:0;filter:blur(8px)}}.lg h1{font-size:30px;font-weight:600;letter-spacing:-.03em}.lg .logo{background:#6142ff;font-weight:600}
+#euTopo,.empT{display:none}
+@media(max-width:900px){#app{grid-template-columns:76px minmax(0,1fr)}#nav{padding:16px 8px 12px;overflow:visible}#nav a span,#nav a[data-v] span,.emp div,.brand div,#nav .foot{display:none}.emp{justify-content:center;padding:0 0 16px}#nav a{justify-content:center;padding:0}#nav a b{position:absolute;top:3px;right:6px}#nav .brand{justify-content:center;margin-top:auto;padding:12px 0 0}#pop{left:88px}}
+@media(max-width:640px) and (pointer:coarse){#app{display:block}#nav{position:fixed;z-index:20;top:auto;bottom:max(10px,env(safe-area-inset-bottom));left:12px;right:12px;height:auto;padding:6px;flex-direction:row;border-radius:24px;box-shadow:0 14px 34px -8px #0009,0 0 0 1px #ffffff26}#nav .emp,#nav .brand{display:none}#nav a{flex:1;flex-direction:column;gap:2px;min-height:52px;font-size:13px;border-radius:18px;justify-content:center}#nav a[data-v] span{display:block}#nav a b{top:2px;right:18%}#ind{border-radius:18px}
+#pop{left:12px}main{padding-top:env(safe-area-inset-top)}.empT{display:flex;width:100%;justify-content:space-between;align-items:center;gap:12px;font-size:20px;font-weight:600;letter-spacing:-.03em;margin-bottom:12px}#euTopo{display:block;color:var(--lil);letter-spacing:0;min-height:44px;text-align:right}#top{padding:10px 16px 28px}#top .t{width:100%}.corpo{border-radius:26px 26px 0 0;padding:20px 14px 120px}.card{padding:18px}}
+@media(max-width:560px){#acts{width:100%}#top h1{font-size:40px}}
+</style>
 <dialog id="dlg" aria-labelledby="dT"></dialog>
 <div id="toast" role="status"></div>
 <input type="file" id="pdfs" accept="application/pdf,.pdf" multiple hidden>
 <script src="../vendor/supabase.js"></script>
-<script src="capa.js?v=11e1fab7bb"></script>
-<script src="app.js?v=11e1fab7bb"></script>
+<script src="capa.js?v=0eaee04288"></script>
+<script src="app.js?v=0eaee04288"></script>
 </body>
 </html>

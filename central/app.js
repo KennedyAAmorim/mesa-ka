@@ -65,14 +65,25 @@ const zap=t=>'https://wa.me/?text='+encodeURIComponent(t);
 /* ---------- navegação ---------- */
 const TELAS={vendedor:['painel','verbas','historico','conta','equipe'],supervisor:['painel','verbas','historico','conta','equipe'],gerente:['verbas','painel','historico','conta','equipe'],interno:['verbas','historico','conta','equipe']};
 const vista=()=>{ const v=location.hash.slice(1),t=TELAS[papel]; return t.includes(v)?v:t[0]; };
-addEventListener('hashchange',()=>{ if(papel){ desenha(); scrollTo(0,0); } });
+addEventListener('hashchange',()=>{ if(papel){ scrollTo(0,0); desenha(); } });
 function quemSou(){ $('quem').textContent=papel==='supervisor'&&eu.mesa?'Supervisor da mesa '+eu.mesa:papel==='vendedor'&&eu.setor?'Vendedor, setor '+eu.setor:PAPEIS[papel]; $('ava').textContent=ini(eu.nome); $('meuNome').textContent=eu.nome; $('euTopo').textContent=eu.nome+' · Sair'; }
 const V={}, ini=n=>String(n||'').trim().split(/\s+/).filter((x,i,a)=>!i||i===a.length-1).map(x=>x[0]).join('').toUpperCase();
 function desenha(){ if(!papel) return; const v=vista();
   document.querySelectorAll('#nav a').forEach(a=>{ a.hidden=!TELAS[papel].includes(a.dataset.v); a.style.display=a.hidden?'none':''; a.dataset.v===v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'); });
   const nn=naoVistos(),la=nn.filter(p=>p.status==='lancada').length,nv=fila().length+nn.length; $('nVerbas').textContent=nv-la||''; $('nHist').textContent=la||''; $('nVerbas').classList.toggle('vez',fila().length>0); popUp(); document.querySelector('[data-v=equipe] span').textContent=admin?'Equipe':'Perfil'; document.querySelector('[data-v=equipe] b').textContent=admin?D.pessoas.filter(p=>p.status==='pendente').length||'':'';
   navigator[nv?'setAppBadge':'clearAppBadge']?.(nv||undefined)?.catch?.(()=>{});
-  const f=document.activeElement?.id,o=V[v](); $('tit').textContent=o.t; $('sub').textContent=o.s||''; $('acts').innerHTML=o.a||''; $('view').innerHTML=(['painel','verbas','historico'].includes(v)?avisos():'')+o.v; if(f&&$(f)&&document.activeElement!==$(f)) $(f).focus({preventScroll:true}); store.set('ui',U); }
+  const f=document.activeElement?.id,o=V[v](); $('tit').textContent=o.t; $('sub').textContent=o.s||''; $('acts').innerHTML=o.a||''; $('view').innerHTML=(['painel','verbas','historico'].includes(v)?avisos():'')+o.v; if(f&&$(f)&&document.activeElement!==$(f)) $(f).focus({preventScroll:true}); store.set('ui',U); entraSuave(v); }
+/* Entrada suave: sobe, clareia e perde o desfoque, um bloco depois do outro. Só ao trocar de tela ou filtro; atualização automática não repete. */
+let animA='',animB='',olho=null;
+function entraSuave(v){ const n=$('ind'),at=document.querySelector('#nav a[aria-current=page]'); if(at){ n.style.width=at.offsetWidth+'px'; n.style.height=at.offsetHeight+'px'; n.style.transform=`translate(${at.offsetLeft}px,${at.offsetTop}px)`; }
+  const a=v+carregou,b=[a,U.setor,U.mes,U.filtro,U.cliente,U.hist].join('|'); if(b===animB) return; const tela=a!==animA; animA=a; animB=b; olho?.disconnect(); if(matchMedia('(prefers-reduced-motion:reduce)').matches||!document.body.animate) return;
+  const ease='cubic-bezier(.21,.47,.32,.98)',ms=tela?800:480,y=tela?22:12,sobe=(e,d)=>e.animate([{opacity:0,transform:`translateY(${y}px)`,filter:tela?'blur(8px)':'blur(3px)'},{opacity:1,transform:'none',filter:'blur(0)'}],{duration:ms,delay:d,easing:ease,fill:'backwards'});
+  if(tela) [$('sub'),$('tit'),$('acts')].forEach((e,i)=>sobe(e,i*110));
+  const cresce=e=>e.querySelectorAll('.bar>i').forEach((x,i)=>{ x.style.transformOrigin='left'; x.animate([{transform:'scaleX(0)'},{transform:'none'}],{duration:1000,delay:Math.min(i,8)*60,easing:ease,fill:'backwards'}); });
+  const L=[...$('view').children].flatMap(e=>e.classList.contains('g2')?[...e.children]:[e]); let k=0;
+  olho=new IntersectionObserver(es=>es.forEach(x=>{ if(!x.isIntersecting) return; const e=x.target; olho.unobserve(e); e.style.opacity=''; sobe(e,0); cresce(e); }),{rootMargin:'0px 0px -40px'});
+  for(const e of L){ if(e.getBoundingClientRect().top<innerHeight){ sobe(e,(tela?220:0)+Math.min(k++,6)*80); cresce(e); } else { e.style.opacity=0; olho.observe(e); } } }
+addEventListener('resize',()=>{ if(papel) entraSuave(vista()); });
 /* Aviso no menu: o que está esperando esta pessoa. Fechar esconde até chegar algo novo ou reabrir o site. */
 let popK='';
 const popVisto=()=>{ try{ return JSON.parse(sessionStorage.getItem('cmka.pop.'+uid))||[]; }catch(e){ return []; } };
@@ -385,7 +396,7 @@ document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&papel) b
 sb.auth.onAuthStateChange(ev=>{ if(ev==='PASSWORD_RECOVERY') setTimeout(()=>porta('senha'),0); });
 if('serviceWorker' in navigator&&location.protocol==='https:') navigator.serviceWorker.register('../sw.js').catch(()=>{});
 /* O navegador guarda a página por alguns minutos. Se houver versão nova no ar, busca e recarrega sozinho. */
-const VER='11e1fab7bb';
+const VER='0eaee04288';
 async function novaVersao(){ try{ if($('dlg').open||/INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName||'')) return; const v=(await (await fetch('versao.json?'+Date.now(),{cache:'no-store'})).json()).v; if(!v||v===VER) return; const k='cmka.ver',u=JSON.parse(sessionStorage.getItem(k)||'{}'); if(u.v===v&&Date.now()-u.t<60000) return; sessionStorage.setItem(k,JSON.stringify({v,t:Date.now()})); await fetch(location.pathname,{cache:'reload'}); location.reload(); }catch(e){} }
 novaVersao(); setInterval(()=>{ if(!document.hidden) novaVersao(); },120000); document.addEventListener('visibilitychange',()=>{ if(!document.hidden) novaVersao(); });
 porta('espera'); entra();
