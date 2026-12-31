@@ -343,5 +343,9 @@ async function entra(){ clearInterval(laco); const s=(await sb.auth.getSession()
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&papel) busca(); });
 sb.auth.onAuthStateChange(ev=>{ if(ev==='PASSWORD_RECOVERY') setTimeout(()=>porta('senha'),0); });
 if('serviceWorker' in navigator&&location.protocol==='https:') navigator.serviceWorker.register('../sw.js').catch(()=>{});
+/* O navegador guarda a página por alguns minutos. Se houver versão nova no ar, busca e recarrega sozinho. */
+const VER='01e5a04b0c';
+async function novaVersao(){ try{ if($('dlg').open||/INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName||'')) return; const v=(await (await fetch('versao.json?'+Date.now(),{cache:'no-store'})).json()).v; if(!v||v===VER) return; const k='cmka.ver',u=JSON.parse(sessionStorage.getItem(k)||'{}'); if(u.v===v&&Date.now()-u.t<60000) return; sessionStorage.setItem(k,JSON.stringify({v,t:Date.now()})); await fetch(location.pathname,{cache:'reload'}); location.reload(); }catch(e){} }
+novaVersao(); setInterval(()=>{ if(!document.hidden) novaVersao(); },120000); document.addEventListener('visibilitychange',()=>{ if(!document.hidden) novaVersao(); });
 porta('espera'); entra();
 }
